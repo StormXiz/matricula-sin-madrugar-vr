@@ -1,0 +1,234 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://scripts/principal.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/fila.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/arranque_webxr.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/contador_fps.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/mirada.gd" id="5"]
+[ext_resource type="PackedScene" path="res://escenas/poste.tscn" id="6"]
+
+[sub_resource type="Environment" id="noche"]
+background_mode = 1
+background_color = Color(0.043, 0.063, 0.125, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.64, 0.75, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="StandardMaterial3D" id="asfalto"]
+albedo_color = Color(0.23, 0.26, 0.32, 1)
+
+[sub_resource type="PlaneMesh" id="malla_suelo"]
+material = SubResource("asfalto")
+size = Vector2(300, 300)
+
+[sub_resource type="StandardMaterial3D" id="pared"]
+albedo_color = Color(0.79, 0.76, 0.7, 1)
+
+[sub_resource type="BoxMesh" id="malla_edificio"]
+material = SubResource("pared")
+size = Vector3(26, 6, 8)
+
+[sub_resource type="StandardMaterial3D" id="porton"]
+albedo_color = Color(0.16, 0.18, 0.23, 1)
+
+[sub_resource type="BoxMesh" id="malla_porton"]
+material = SubResource("porton")
+size = Vector3(4, 3, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="tablero"]
+albedo_color = Color(0.07, 0.09, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="malla_reloj"]
+material = SubResource("tablero")
+size = Vector3(8, 3, 0.3)
+
+[sub_resource type="StyleBoxFlat" id="fondo_panel"]
+bg_color = Color(0.07, 0.09, 0.12, 0.85)
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Principal" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Entorno" type="WorldEnvironment" parent="."]
+environment = SubResource("noche")
+
+[node name="Luna" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.707107, -0.57735, 0.408248, 0, 0.57735, 0.816497, -0.707107, -0.57735, 0.408248, -10, 20, 10)
+light_color = Color(0.62, 0.71, 1, 1)
+light_energy = 1.0
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 60.0
+
+[node name="Suelo" type="MeshInstance3D" parent="."]
+mesh = SubResource("malla_suelo")
+
+[node name="CentroRevision" type="Node3D" parent="."]
+
+[node name="Edificio" type="MeshInstance3D" parent="CentroRevision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -22)
+mesh = SubResource("malla_edificio")
+
+[node name="Porton1" type="MeshInstance3D" parent="CentroRevision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.5, -17.98)
+mesh = SubResource("malla_porton")
+
+[node name="Porton2" type="MeshInstance3D" parent="CentroRevision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -17.98)
+mesh = SubResource("malla_porton")
+
+[node name="Porton3" type="MeshInstance3D" parent="CentroRevision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.5, -17.98)
+mesh = SubResource("malla_porton")
+
+[node name="Letrero" type="Label3D" parent="CentroRevision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -17.9)
+pixel_size = 0.012
+text = "CENTRO DE REVISIÓN VEHICULAR · LOJA"
+font_size = 96
+outline_size = 0
+modulate = Color(0.07, 0.09, 0.12, 1)
+
+[node name="Horario" type="Label3D" parent="CentroRevision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, -17.9)
+pixel_size = 0.012
+text = "Abre 07:30"
+font_size = 72
+outline_size = 0
+modulate = Color(0.6, 0.28, 0, 1)
+
+[node name="Reloj" type="MeshInstance3D" parent="CentroRevision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, -18.5)
+mesh = SubResource("malla_reloj")
+
+[node name="Hora" type="Label3D" parent="CentroRevision/Reloj"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.17)
+pixel_size = 0.02
+text = "03:00"
+font_size = 128
+outline_size = 0
+modulate = Color(0.95, 0.6, 0.18, 1)
+
+[node name="Fila" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Postes" type="Node3D" parent="."]
+visible = false
+
+[node name="Poste1" parent="Postes" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 33)
+
+[node name="Poste2" parent="Postes" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 33)
+
+[node name="Poste3" parent="Postes" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 21)
+
+[node name="Poste4" parent="Postes" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 21)
+
+[node name="Poste5" parent="Postes" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 9)
+
+[node name="Poste6" parent="Postes" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 9)
+
+[node name="Poste7" parent="Postes" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -3)
+
+[node name="Poste8" parent="Postes" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -3)
+
+[node name="Usuario" type="XROrigin3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 44)
+
+[node name="Camara" type="XRCamera3D" parent="Usuario"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+current = true
+far = 200.0
+script = ExtResource("5")
+
+[node name="FPSVisor" type="Label3D" parent="Usuario/Camara"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, -1)
+pixel_size = 0.001
+no_depth_test = true
+text = "-- FPS"
+font_size = 48
+modulate = Color(0.95, 0.6, 0.18, 1)
+
+[node name="ManoIzquierda" type="XRController3D" parent="Usuario"]
+tracker = &"left_hand"
+
+[node name="ManoDerecha" type="XRController3D" parent="Usuario"]
+tracker = &"right_hand"
+
+[node name="Pantalla" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="Pantalla"]
+offset_left = 12.0
+offset_top = 12.0
+theme_override_styles/panel = SubResource("fondo_panel")
+
+[node name="Textos" type="VBoxContainer" parent="Pantalla/Panel"]
+
+[node name="FPS" type="Label" parent="Pantalla/Panel/Textos"]
+theme_override_colors/font_color = Color(0.95, 0.6, 0.18, 1)
+theme_override_font_sizes/font_size = 24
+text = "-- FPS"
+
+[node name="Estado" type="Label" parent="Pantalla/Panel/Textos"]
+theme_override_font_sizes/font_size = 14
+
+[node name="AvisoRV" type="Label" parent="Pantalla/Panel/Textos"]
+theme_override_font_sizes/font_size = 14
+
+[node name="Botones" type="HFlowContainer" parent="Pantalla"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -60.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="EntrarRV" type="Button" parent="Pantalla/Botones"]
+custom_minimum_size = Vector2(0, 44)
+focus_mode = 0
+text = "Entrar en RV"
+
+[node name="Carros" type="Button" parent="Pantalla/Botones"]
+custom_minimum_size = Vector2(0, 44)
+focus_mode = 0
+text = "Carros (C)"
+
+[node name="Sombras" type="Button" parent="Pantalla/Botones"]
+custom_minimum_size = Vector2(0, 44)
+focus_mode = 0
+text = "Sombras (S)"
+
+[node name="Luces" type="Button" parent="Pantalla/Botones"]
+custom_minimum_size = Vector2(0, 44)
+focus_mode = 0
+text = "Luces (L)"
+
+[node name="ArranqueWebXR" type="Node" parent="." node_paths=PackedStringArray("boton", "aviso", "usuario")]
+script = ExtResource("3")
+boton = NodePath("../Pantalla/Botones/EntrarRV")
+aviso = NodePath("../Pantalla/Panel/Textos/AvisoRV")
+usuario = NodePath("../Usuario")
+
+[node name="ContadorFPS" type="Node" parent="." node_paths=PackedStringArray("etiqueta_pantalla", "etiqueta_visor")]
+script = ExtResource("4")
+etiqueta_pantalla = NodePath("../Pantalla/Panel/Textos/FPS")
+etiqueta_visor = NodePath("../Usuario/Camara/FPSVisor")

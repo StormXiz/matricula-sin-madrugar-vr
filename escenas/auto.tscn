@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/auto.gd" id="1"]
+
+[sub_resource type="BoxMesh" id="caja_carroceria"]
+size = Vector3(1.8, 0.7, 4)
+
+[sub_resource type="BoxMesh" id="caja_cabina"]
+size = Vector3(1.5, 0.5, 2)
+
+[sub_resource type="StandardMaterial3D" id="vidrio"]
+albedo_color = Color(0.13, 0.14, 0.17, 1)
+roughness = 0.3
+
+[node name="Auto" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Carroceria" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("caja_carroceria")
+
+[node name="Cabina" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, -0.2)
+mesh = SubResource("caja_cabina")
+surface_material_override/0 = SubResource("vidrio")
